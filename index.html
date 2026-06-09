@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalkulator & Animasi Integrasi Interaktif</title>
+    <!-- Tailwind CSS untuk reka bentuk premium -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- KaTeX untuk paparan formula matematik yang cantik -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.mjs" type="module"></script>
+    <style>
+        /* Gaya tambahan untuk kelancaran canvas dan reka bentuk */
+        canvas {
+            image-rendering: -moz-crisp-edges;
+            image-rendering: -webkit-crisp-edges;
+            image-rendering: pixelated;
+            image-rendering: crisp-edges;
+        }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col font-sans">
+
+    <!-- Pengepala Utama -->
+    <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur sticky top-0 z-50 px-6 py-4">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-3">
+                <div class="p-2 bg-indigo-600 rounded-lg text-white">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 002 2h2a2 2 0 002-2z" />
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold tracking-tight text-white">Visualizer Integrasi Kalkulus</h1>
+                    <p class="text-xs text-slate-400">Penerokaan konsep luas di bawah lengkung secara interaktif</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 text-xs bg-slate-800 px-3 py-1.5 rounded-full border border-slate-700">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                <span>Sedia untuk Simulasi</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Kandungan Utama (Reka Bentuk Bersebelahan / Grid) -->
+    <main class="flex-1 max-w-7xl w-full mx-auto p-4 md:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- Panel Kawalan Kiri (4 Bahagian Grid) -->
+        <section class="lg:col-span-4 flex flex-col gap-5 bg-slate-800/50 p-5 rounded-2xl border border-slate-800/80 backdrop-blur h-fit">
+            
+            <div class="border-b border-slate-700/50 pb-3">
+                <h2 class="text-lg font-semibold text-white">Tetapan Fungsi & Had</h2>
+                <p class="text-xs text-slate-400">Tentukan bentuk graf dan kawasan integrasi</p>
+            </div>
+
+            <!-- Pilih Fungsi Preseti -->
+            <div class="space-y-2">
+                <label class="block text-sm font-medium text-slate-300">Pilih Fungsi $f(x)$:</label>
+                <select id="funcSelect" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all">
+                    <option value="x2">f(x) = 0.25 * x² (Kuadratik)</option>
+                    <option value="sin">f(x) = sin(x) + 2 (Trigonometri Sine)</option>
+                    <option value="cubic">f(x) = 0.1 * x³ - x + 1 (Kubik)</option>
+                    <option value="cos">f(x) = cos(2x) + 1.5 (Trigonometri Kosine)</option>
+                    <option value="linear">f(x) = 0.5 * x + 1 (Linear/Garis Lurus)</option>
+                </select>
+            </div>
+
+            <!-- Input Nilai Had (a & b) dan Segiempat (n) -->
+            <div class="grid grid-cols-2 gap-4">
+                <div class="space-y-1">
+                    <label class="block text-xs font-medium text-slate-400">Had Bawah ($a$):</label>
+                    <input type="number" id="inputA" value="-2" step="0.5" min="-5" max="5" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-200 focus:ring-2 focus:ring-indigo-500 text-center">
+                </div>
+                <div class="space-y-1">
+                    <label class="block text-xs font-medium text-slate-400">Had Atas ($b$):</label>
+                    <input type="number" id="inputB" value="3" step="0.5" min="-5" max="5" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-200 focus:ring-2 focus:ring-indigo-500 text-center">
+                </div>
+            </div>
+
+            <!-- Slider Had Bawah (a) -->
+            <div class="space-y-1">
+                <div class="flex justify-between text-xs text-slate-400">
+                    <span>Had Bawah ($a$): <span id="valA" class="text-indigo-400 font-semibold">-2.0</span></span>
+                    <span>-5 hingga 5</span>
+                </div>
+                <input type="range" id="sliderA" min="-5" max="5" step="0.1" value="-2" class="w-full accent-indigo-500 cursor-pointer">
+            </div>
+
+            <!-- Slider Had Atas (b) -->
+            <div class="space-y-1">
+                <div class="flex justify-between text-xs text-slate-400">
+                    <span>Had Atas ($b$): <span id="valB" class="text-emerald-400 font-semibold">3.0</span></span>
+                    <span>-5 hingga 5</span>
+                </div>
+                <input type="range" id="sliderB" min="-5" max="5" step="0.1" value="3" class="w-full accent-emerald-500 cursor-pointer">
+            </div>
+
+            <!-- Slider Bilangan Sub-selang (n) -->
+            <div class="space-y-1 border-t border-slate-700/50 pt-4">
+                <div class="flex justify-between text-xs text-slate-400">
+                    <span>Pembahagian ($n$): <span id="valN" class="text-yellow-400 font-bold">12</span> buah segiempat</span>
+                    <span>1 hingga 100</span>
+                </div>
+                <input type="range" id="sliderN" min="1" max="100" step="1" value="12" class="w-full accent-yellow-500 cursor-pointer">
+            </div>
+
+            <!-- Kaedah Anggaran Integrasi -->
+            <div class="space-y-2 border-t border-slate-700/50 pt-4">
+                <label class="block text-sm font-medium text-slate-300">Kaedah Visualisasi:</label>
+                <div class="grid grid-cols-1 gap-2">
+                    <label class="flex items-center gap-2 text-xs bg-slate-900/50 p-2 rounded-lg border border-slate-700/30 cursor-pointer hover:border-indigo-500 transition-all">
+                        <input type="radio" name="method" value="left" checked class="accent-indigo-500">
+                        <span>Jumlah Riemann Kiri</span>
+                    </label>
+                    <label class="flex items-center gap-2 text-xs bg-slate-900/50 p-2 rounded-lg border border-slate-700/30 cursor-pointer hover:border-indigo-500 transition-all">
+                        <input type="radio" name="method" value="right" class="accent-indigo-500">
+                        <span>Jumlah Riemann Kanan</span>
+                    </label>
+                    <label class="flex items-center gap-2 text-xs bg-slate-900/50 p-2 rounded-lg border border-slate-700/30 cursor-pointer hover:border-indigo-500 transition-all">
+                        <input type="radio" name="method" value="mid" class="accent-indigo-500">
+                        <span>Jumlah Riemann Titik Tengah</span>
+                    </label>
+                    <label class="flex items-center gap-2 text-xs bg-slate-900/50 p-2 rounded-lg border border-slate-700/30 cursor-pointer hover:border-indigo-500 transition-all">
+                        <input type="radio" name="method" value="trapezoid" class="accent-indigo-500">
+                        <span>Petua Trapezium (Lengkung Licin)</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Butang Kawalan Animasi -->
+            <div class="border-t border-slate-700/50 pt-4 flex gap-2">
+                <button id="btnPlay" class="flex-1 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold py-2.5 px-4 rounded-xl shadow-lg shadow-indigo-600/20 active:scale-95 transition-all text-sm flex items-center justify-center gap-2">
+                    <svg id="playIcon" class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M4.516 7.548c.436-.446 1.043-.481 1.576 0L10 11.295l3.908-3.747c.533-.481 1.141-.446 1.576 0 .436.445.408 1.197 0 1.615l-4.695 4.502a1 1 0 0 1-1.376 0L4.516 9.163c-.409-.418-.436-1.17 0-1.615z" transform="rotate(-90 10 10)"/></svg>
+                    <span id="btnText">Main Animasi</span>
+                </button>
+                <button id="btnReset" class="bg-slate-700 hover:bg-slate-600 text-slate-100 font-semibold py-2.5 px-4 rounded-xl active:scale-95 transition-all text-sm">
+                    Set Semula
+                </button>
+            </div>
+
+        </section>
+
+        <!-- Skrin Visualizer Kanan (8 Bahagian Grid) -->
+        <section class="lg:col-span-8 flex flex-col gap-4">
+            
+            <!-- Kad Graf Utama -->
+            <div class="bg-slate-800/30 p-4 rounded-2xl border border-slate-800 backdrop-blur flex-1 flex flex-col relative min-h-[400px]">
+                <div class="flex justify-between items-center mb-3">
+                    <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Paparan Grafik Interaktif</span>
+                    <div class="flex items-center gap-4 text-xs text-slate-300">
+                        <div class="flex items-center gap-1.5">
+                            <span class="w-3 h-3 bg-indigo-500/30 border border-indigo-500 rounded-sm"></span>
+                            <span>Kawasan Anggaran</span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <span class="w-3 h-0.5 bg-rose-500 inline-block"></span>
+                            <span>Fungsi $f(x)$</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Canvas Graf -->
+                <div class="relative flex-1 bg-slate-950 rounded-xl overflow-hidden border border-slate-850 shadow-inner">
+                    <canvas id="graphCanvas" class="absolute inset-0 w-full h-full cursor-crosshair"></canvas>
+                    
+                    <!-- Penunjuk Nilai Koordinat Terapung -->
+                    <div id="tooltip" class="absolute hidden bg-slate-900/90 border border-slate-700 text-xs px-2 py-1 rounded shadow-md pointer-events-none text-slate-200"></div>
+                </div>
+            </div>
+
+            <!-- Kad Keputusan & Pengiraan Matematik -->
+            <div class="bg-slate-800/50 p-5 rounded-2xl border border-slate-800 backdrop-blur grid grid-cols-1 md:grid-cols-3 gap-4">
+                
+                <div class="bg-slate-900/50 p-4 rounded-xl border border-slate-800/80">
+                    <p class="text-xs text-slate-400 font-medium">Nilai Anggaran ($I_{\text{angg}}$)</p>
+                    <p class="text-2xl font-bold text-yellow-400 mt-1" id="approxVal">0.0000</p>
+                    <span class="text-[10px] text-slate-400 mt-1 block" id="approxFormula">Menggunakan Riemann Kiri</span>
+                </div>
+
+                <div class="bg-slate-900/50 p-4 rounded-xl border border-slate-800/80">
+                    <p class="text-xs text-slate-400 font-medium">Nilai Integrasi Tepat ($I_{\text{tepat}}$)</p>
+                    <p class="text-2xl font-bold text-emerald-400 mt-1" id="exactVal">0.0000</p>
+                    <span class="text-[10px] text-slate-400 mt-1 block">$\int_{a}^{b} f(x) \, dx$ (Kalkulus Tepat)</span>
+                </div>
+
+                <div class="bg-slate-900/50 p-4 rounded-xl border border-slate-800/80">
+                    <p class="text-xs text-slate-400 font-medium">Ralat Peratusan ($\%$)</p>
+                    <p class="text-2xl font-bold text-rose-400 mt-1" id="errorVal">0.00%</p>
+                    <span class="text-[10px] text-slate-400 mt-1 block">Semakin tinggi $n$, ralat semakin kecil!</span>
+                </div>
+
+            </div>
+
+        </section>
+    </main>
+
+    <!-- Kaki Laman -->
+    <footer class="border-t border-slate-800 py-4 px-6 text-center text-xs text-slate-500 mt-auto bg-slate-900">
+        <p>&copy; 2026 Visualizer Integrasi Matematik. Dicipta sebagai Projek Pembelajaran Kalkulus.</p>
+    </footer>
+
+    <!-- Logik Pengiraan & Lukisan Canvas (JavaScript) -->
+    <script>
+        // Mengambil elemen-elemen DOM penting
+        const canvas = document.getElementById('graphCanvas');
+        const ctx = canvas.getContext('2d');
+        const tooltip = document.getElementById('tooltip');
+
+        // Parameter Input & Slider
+        const funcSelect = document.getElementById('funcSelect');
+        const inputA = document.getElementById('inputA');
+        const inputB = document.getElementById('inputB');
+        const sliderA = document.getElementById('sliderA');
+        const sliderB = document.getElementById('sliderB');
+        const sliderN = document.getElementById('sliderN');
+        const valA = document.getElementById('valA');
+        const valB = document.getElementById('valB');
+        const valN = document.getElementById('valN');
+
+        // Paparan Output Matematik
+        const approxValEl = document.getElementById('approxVal');
+        const exactValEl = document.getElementById('exactVal');
+        const errorValEl = document.getElementById('errorVal');
+        const approxFormulaEl = document.getElementById('approxFormula');
+
+        // Pembolehubah Butang Animasi
+        const btnPlay = document.getElementById('btnPlay');
+        const btnText = document.getElementById('btnText');
+        const playIcon = document.getElementById('playIcon');
+        let isAnimating = false;
+        let animationId = null;
+        let animationFrame = 0;
+
+        // Tetapan koordinat graf asal
+        let scaleX = 45; // Piksel seunit di paksi-X
+        let scaleY = 45; // Piksel seunit di paksi-Y
+        let centerX, centerY;
+
+        // Definisi Fungsi Matematik Sedia Ada
+        const functions = {
+            x2: {
+                eval: (x) => 0.25 * x * x,
+                integral: (x) => (0.25 * Math.pow(x, 3)) / 3,
+                label: '0.25x^2'
+            },
+            sin: {
+                eval: (x) => Math.sin(x) + 2,
+                integral: (x) => -Math.cos(x) + 2 * x,
+                label: '\\sin(x) + 2'
+            },
+            cubic: {
+                eval: (x) => 0.1 * Math.pow(x, 3) - x + 1,
+                integral: (x) => (0.1 * Math.pow(x, 4)) / 4 - (x * x) / 2 + x,
+                label: '0.1x^3 - x + 1'
+            },
+            cos: {
+                eval: (x) => Math.cos(2 * x) + 1.5,
+                integral: (x) => Math.sin(2 * x) / 2 + 1.5 * x,
+                label: '\\cos(2x) + 1.5'
+            },
+            linear: {
+                eval: (x) => 0.5 * x + 1,
+                integral: (x) => 0.25 * x * x + x,
+                label: '0.5x + 1'
+            }
+        };
+
+        // Fungsi mendapatkan maklumat fungsi aktif semasa
+        function getActiveFunction() {
+            return functions[funcSelect.value];
+        }
+
+        // Menyelesaikan ukuran skrin (Sokongan Responsif)
+        function resizeCanvas() {
+            const rect = canvas.parentElement.getBoundingClientRect();
+            canvas.width = rect.width;
+            canvas.height = rect.height;
+            centerX = canvas.width / 2;
+            centerY = canvas.height * 0.7; // Alihkan paksi-X sedikit ke bawah agar graf positif nampak jelas
+            draw();
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+        window.addEventListener('load', () => {
+            resizeCanvas();
+            renderKaTeX();
+        });
+
+        // Pengiraan Menukar Matematik <-> Piksel Skrin
+        function toScreenX(x) { return centerX + x * scaleX; }
+        function toScreenY(y) { return centerY - y * scaleY; }
+        function toMathX(px) { return (px - centerX) / scaleX; }
+        function toMathY(py) { return (centerY - py) / scaleY; }
+
+        // Mendapatkan Kaedah Terpilih
+        function getSelectedMethod() {
+            return document.querySelector('input[name="method"]:checked').value;
+        }
+
+        // Pengiraan Jumlah Riemann & Integrasi Tepat
+        function calculate() {
+            const a = parseFloat(sliderA.value);
+            const b = parseFloat(sliderB.value);
+            const n = parseInt(sliderN.value);
+            const func = getActiveFunction();
+            const method = getSelectedMethod();
+
+            if (a === b) {
+                return { approx: 0, exact: 0, error: 0 };
+            }
+
+            // Integrasi Tepat (Menggunakan Teorem Asas Kalkulus)
+            const exact = func.integral(b) - func.integral(a);
+
+            // Integrasi Anggaran berdasarkan kaedah dipilih
+            let approx = 0;
+            const dx = (b - a) / n;
+
+            for (let i = 0; i < n; i++) {
+                let xEval = a;
+                if (method === 'left') {
+                    xEval = a + i * dx;
+                    approx += func.eval(xEval) * dx;
+                } else if (method === 'right') {
+                    xEval = a + (i + 1) * dx;
+                    approx += func.eval(xEval) * dx;
+                } else if (method === 'mid') {
+                    xEval = a + (i + 0.5) * dx;
+                    approx += func.eval(xEval) * dx;
+                } else if (method === 'trapezoid') {
+                    const xL = a + i * dx;
+                    const xR = a + (i + 1) * dx;
+                    approx += ((func.eval(xL) + func.eval(xR)) / 2) * dx;
+                }
+            }
+
+            const error = exact !== 0 ? Math.abs((exact - approx) / exact) * 100 : 0;
+
+            return { approx, exact, error };
+        }
+
+        // Melukis Garisan Grid Sistem Koordinat Cartesian
+        function drawGrid() {
+            ctx.strokeStyle = '#334155'; // Kelabu Slate 700
+            ctx.lineWidth = 1;
+
+            // Grid menegak (Paksi-X)
+            const startX = Math.floor(toMathX(0));
+            const endX = Math.ceil(toMathX(canvas.width));
+            for (let x = startX; x <= endX; x++) {
+                const px = toScreenX(x);
+                ctx.beginPath();
+                ctx.moveTo(px, 0);
+                ctx.lineTo(px, canvas.height);
+                ctx.stroke();
+
+                // Nombor label X
+                if (x !== 0) {
+                    ctx.fillStyle = '#94a3b8';
+                    ctx.font = '10px sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(x, px, centerY + 15);
+                }
+            }
+
+            // Grid melintang (Paksi-Y)
+            const startY = Math.floor(toMathY(canvas.height));
+            const endY = Math.ceil(toMathY(0));
+            for (let y = startY; y <= endY; y++) {
+                const py = toScreenY(y);
+                ctx.beginPath();
+                ctx.moveTo(0, py);
+                ctx.lineTo(canvas.width, py);
+                ctx.stroke();
+
+                // Nombor label Y
+                if (y !== 0) {
+                    ctx.fillStyle = '#94a3b8';
+                    ctx.font = '10px sans-serif';
+                    ctx.textAlign = 'right';
+                    ctx.fillText(y, centerX - 8, py + 3);
+                }
+            }
+
+            // Paksi Utama (X & Y) tebal
+            ctx.strokeStyle = '#64748b'; // Kelabu Slate 500
+            ctx.lineWidth = 2;
+
+            // Paksi X Utama
+            ctx.beginPath();
+            ctx.moveTo(0, centerY);
+            ctx.lineTo(canvas.width, centerY);
+            ctx.stroke();
+
+            // Paksi Y Utama
+            ctx.beginPath();
+            ctx.moveTo(centerX, 0);
+            ctx.lineTo(centerX, canvas.height);
+            ctx.stroke();
+
+            // Titik Asalan (0,0)
+            ctx.fillStyle = '#f1f5f9';
+            ctx.fillText('0', centerX - 10, centerY + 15);
+        }
+
+        // Melukis Lengkung Fungsi Utama f(x)
+        function drawFunction() {
+            const func = getActiveFunction();
+            ctx.beginPath();
+            ctx.strokeStyle = '#f43f5e'; // Rose 500 (Merah Cantik)
+            ctx.lineWidth = 3;
+
+            const step = 2; // Setiap 2 piksel skrin
+            let first = true;
+
+            for (let px = 0; px < canvas.width; px += step) {
+                const x = toMathX(px);
+                const y = func.eval(x);
+                const py = toScreenY(y);
+
+                // Elakkan melukis luar sempadan canvas yang tidak masuk akal
+                if (py >= 0 && py <= canvas.height) {
+                    if (first) {
+                        ctx.moveTo(px, py);
+                        first = false;
+                    } else {
+                        ctx.lineTo(px, py);
+                    }
+                }
+            }
+            ctx.stroke();
+        }
+
+        // Melukis Animasi/Kawasan Integrasi (Riemann Sums / Trapezoids)
+        function drawIntegrationRegion() {
+            const a = parseFloat(sliderA.value);
+            const b = parseFloat(sliderB.value);
+            let n = parseInt(sliderN.value);
+            const func = getActiveFunction();
+            const method = getSelectedMethod();
+
+            if (a >= b) return;
+
+            // Jika sedang menganimasi, kita tingkatkan bilangan segiempat secara visual
+            if (isAnimating) {
+                n = Math.max(1, Math.round((animationFrame % 60) / 60 * n));
+            }
+
+            const dx = (b - a) / n;
+            ctx.lineWidth = 1.5;
+
+            for (let i = 0; i < n; i++) {
+                const xLeft = a + i * dx;
+                const xRight = a + (i + 1) * dx;
+                let h = 0;
+                let pxLeft = toScreenX(xLeft);
+                let pxRight = toScreenX(xRight);
+                let pyZero = toScreenY(0);
+
+                // Set warna isian lutsinar mengikut trend reka bentuk moden
+                ctx.fillStyle = 'rgba(99, 102, 241, 0.25)'; // Indigo dengan kelegapan 25%
+                ctx.strokeStyle = 'rgba(129, 140, 248, 0.8)'; // Indigo cerah untuk garisan tepi
+
+                if (method === 'left') {
+                    h = func.eval(xLeft);
+                    let pyHeight = toScreenY(h);
+                    ctx.beginPath();
+                    ctx.rect(pxLeft, pyHeight, pxRight - pxLeft, pyZero - pyHeight);
+                    ctx.fill();
+                    ctx.stroke();
+                } 
+                else if (method === 'right') {
+                    h = func.eval(xRight);
+                    let pyHeight = toScreenY(h);
+                    ctx.beginPath();
+                    ctx.rect(pxLeft, pyHeight, pxRight - pxLeft, pyZero - pyHeight);
+                    ctx.fill();
+                    ctx.stroke();
+                } 
+                else if (method === 'mid') {
+                    const xMid = xLeft + 0.5 * dx;
+                    h = func.eval(xMid);
+                    let pyHeight = toScreenY(h);
+                    ctx.beginPath();
+                    ctx.rect(pxLeft, pyHeight, pxRight - pxLeft, pyZero - pyHeight);
+                    ctx.fill();
+                    ctx.stroke();
+                    
+                    // Titik tengah yang bersentuhan dengan graf lengkung
+                    ctx.fillStyle = '#fbbf24'; // Amber
+                    ctx.beginPath();
+                    ctx.arc(toScreenX(xMid), pyHeight, 3.5, 0, 2 * Math.PI);
+                    ctx.fill();
+                } 
+                else if (method === 'trapezoid') {
+                    const hL = func.eval(xLeft);
+                    const hR = func.eval(xRight);
+                    const pyL = toScreenY(hL);
+                    const pyR = toScreenY(hR);
+
+                    ctx.beginPath();
+                    ctx.moveTo(pxLeft, pyZero);
+                    ctx.lineTo(pxLeft, pyL);
+                    ctx.lineTo(pxRight, pyR);
+                    ctx.lineTo(pxRight, pyZero);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.stroke();
+                }
+            }
+
+            // Melukis 2 garisan sempadan tegak had integrasi utama (a dan b)
+            ctx.setLineDash([5, 5]);
+            ctx.lineWidth = 2;
+
+            // Garisan sempadan a
+            ctx.strokeStyle = '#6366f1'; // Ungu Indigo
+            ctx.beginPath();
+            ctx.moveTo(toScreenX(a), 0);
+            ctx.lineTo(toScreenX(a), canvas.height);
+            ctx.stroke();
+
+            // Garisan sempadan b
+            ctx.strokeStyle = '#10b981'; // Hijau Emerald
+            ctx.beginPath();
+            ctx.moveTo(toScreenX(b), 0);
+            ctx.lineTo(toScreenX(b), canvas.height);
+            ctx.stroke();
+
+            ctx.setLineDash([]); // Matikan mod garisan putus-putus
+        }
+
+        // Fungsi Induk Melukis Segala Elemen ke Canvas
+        function draw() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            drawGrid();
+            drawIntegrationRegion();
+            drawFunction();
+
+            // Kira keputusan matematik terkini dan kemas kini UI
+            const res = calculate();
+            approxValEl.textContent = res.approx.toFixed(5);
+            exactValEl.textContent = res.exact.toFixed(5);
+            errorValEl.textContent = res.error.toFixed(2) + '%';
+
+            // Dinamikkan formula di UI mengikut jenis kaedah terpilih
+            const method = getSelectedMethod();
+            let formulaName = "Riemann Kiri";
+            if (method === "right") formulaName = "Riemann Kanan";
+            if (method === "mid") formulaName = "Riemann Titik Tengah";
+            if (method === "trapezoid") formulaName = "Petua Trapezium";
+            approxFormulaEl.textContent = "Nilai anggaran menggunakan " + formulaName;
+        }
+
+        // Pengurusan Slaid Input & Nilai Maklumbalas Masa Nyata (Realtime)
+        function updateInputs() {
+            valA.textContent = parseFloat(sliderA.value).toFixed(1);
+            valB.textContent = parseFloat(sliderB.value).toFixed(1);
+            valN.textContent = sliderN.value;
+
+            inputA.value = sliderA.value;
+            inputB.value = sliderB.value;
+
+            draw();
+        }
+
+        sliderA.addEventListener('input', updateInputs);
+        sliderB.addEventListener('input', () => {
+            // Memastikan had atas (b) sentiasa lebih besar atau sama dengan had bawah (a)
+            if (parseFloat(sliderB.value) < parseFloat(sliderA.value)) {
+                sliderB.value = sliderA.value;
+            }
+            updateInputs();
+        });
+        sliderN.addEventListener('input', updateInputs);
+
+        inputA.addEventListener('change', () => {
+            sliderA.value = inputA.value;
+            updateInputs();
+        });
+        inputB.addEventListener('change', () => {
+            sliderB.value = inputB.value;
+            updateInputs();
+        });
+
+        funcSelect.addEventListener('change', () => {
+            draw();
+            renderKaTeX();
+        });
+        document.querySelectorAll('input[name="method"]').forEach(radio => {
+            radio.addEventListener('change', draw);
+        });
+
+        // Mekanisme Animasi Integrasi Segiempat
+        function animateLoop() {
+            animationFrame++;
+            draw();
+            if (isAnimating) {
+                animationId = requestAnimationFrame(animateLoop);
+            }
+        }
+
+        btnPlay.addEventListener('click', () => {
+            if (isAnimating) {
+                // Hentikan Animasi
+                isAnimating = false;
+                cancelAnimationFrame(animationId);
+                btnText.textContent = "Main Animasi";
+                btnPlay.classList.remove('bg-rose-600', 'hover:bg-rose-500');
+                btnPlay.classList.add('bg-indigo-600', 'hover:bg-indigo-500');
+                draw();
+            } else {
+                // Mulakan Animasi
+                isAnimating = true;
+                animationFrame = 0;
+                btnText.textContent = "Henti Animasi";
+                btnPlay.classList.remove('bg-indigo-600', 'hover:bg-indigo-500');
+                btnPlay.classList.add('bg-rose-600', 'hover:bg-rose-500');
+                animateLoop();
+            }
+        });
+
+        // Set Semula ke keadaan Lalai (Default)
+        document.getElementById('btnReset').addEventListener('click', () => {
+            isAnimating = false;
+            cancelAnimationFrame(animationId);
+            btnText.textContent = "Main Animasi";
+            btnPlay.classList.remove('bg-rose-600', 'hover:bg-rose-500');
+            btnPlay.classList.add('bg-indigo-600', 'hover:bg-indigo-500');
+
+            sliderA.value = -2;
+            sliderB.value = 3;
+            sliderN.value = 12;
+            funcSelect.value = "x2";
+            document.querySelector('input[name="method"][value="left"]').checked = true;
+
+            updateInputs();
+        });
+
+        // Interaksi Sentuh & Tetikus pada Canvas untuk melihat koordinat
+        canvas.addEventListener('mousemove', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            const px = e.clientX - rect.left;
+            const py = e.clientY - rect.top;
+
+            const x = toMathX(px);
+            const y = toMathY(py);
+
+            // Tunjukkan tooltip jika berada berhampiran lengkung
+            const activeFunc = getActiveFunction();
+            const realY = activeFunc.eval(x);
+            const distY = Math.abs(toScreenY(realY) - py);
+
+            if (distY < 20 && x >= toMathX(0) - 10 && x <= toMathX(canvas.width) + 10) {
+                tooltip.style.left = (px + 15) + 'px';
+                tooltip.style.top = (py - 15) + 'px';
+                tooltip.style.display = 'block';
+                tooltip.innerHTML = `x: ${x.toFixed(2)}<br>f(x): ${realY.toFixed(2)}`;
+            } else {
+                tooltip.style.display = 'none';
+            }
+        });
+
+        canvas.addEventListener('mouseleave', () => {
+            tooltip.style.display = 'none';
+        });
+
+        // Memaparkan Matematik KaTeX secara dinamik
+        function renderKaTeX() {
+            if (window.katex) {
+                const active = getActiveFunction();
+                // Kemas kini persamaan fungsi pada label pilihan jika mahu
+                document.querySelectorAll('.math-katex').forEach(el => {
+                    katex.render(el.dataset.expr, el, { throwOnError: false });
+                });
+            }
+        }
+    </script>
+</body>
+</html>
